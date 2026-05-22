@@ -457,6 +457,7 @@ For each stage, provide:
 
 Format as a structured table suitable for import to Miro.`,
     tips: ["Journey maps are living documents — they need updating after each delivery cycle", "Pain points without research evidence should be marked as assumptions until validated"],
+    exampleButton: "journeymap",
   },
   {
     id: "dsupdate", label: "Design system update", short: "Design system update",
@@ -876,6 +877,7 @@ For each finding, note: severity, frequency, affected channels, and which squad(
       { title: "Identify systemic pain points", desc: "Where does the backstage cause frontstage pain? These are the highest-value opportunities." },
     ],
     tips: ["Service blueprints are most useful when the backstage is filled in with real process owners, not assumptions", "A blueprint without backstage detail is just a journey map"],
+    exampleButton: "blueprint",
   },
   {
     id: "jmupdate", label: "Journey map update", short: "Journey map update",
@@ -984,6 +986,7 @@ export default function App() {
   const [activeStage, setActiveStage] = useState(null);
   const [openDrawer, setOpenDrawer] = useState(null);
   const [activeActivity, setActiveActivity] = useState(null);
+  const [exampleView, setExampleView] = useState(null);
   const contentRef = useRef(null);
 
   useEffect(() => {
@@ -1001,6 +1004,7 @@ export default function App() {
     setActiveStage(null);
     setOpenDrawer(null);
     setActiveActivity(null);
+    setExampleView(null);
   }, [view, opsTab]);
 
   const sidebarItems = view === "ops"
@@ -1018,7 +1022,7 @@ export default function App() {
           <div style={{ fontFamily: ff, fontSize: 17, fontWeight: 700, color: "#fff", lineHeight: 1.25 }}>Ways of Working</div>
           <div style={{ fontFamily: ff, fontSize: 12, color: "rgba(255,255,255,.4)", marginTop: 3 }}>RAA · May 2026</div>
         </div>
-        <nav style={{ padding: "10px 10px", flex: 1, overflowY: "auto" }}>
+        <nav className="sidebar-nav" style={{ padding: "10px 10px", flex: 1, overflowY: "auto" }}>
           <button className="sidebar-nav-item" onClick={() => setView("home")} style={{ width: "100%", textAlign: "left", background: view === "home" ? "rgba(255,255,255,.1)" : "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: view === "home" ? 600 : 400, color: view === "home" ? "#fff" : "rgba(255,255,255,.65)", cursor: "pointer", marginBottom: 2, transition: "background .15s" }}>
             Home
           </button>
@@ -1049,10 +1053,12 @@ export default function App() {
 
       {/* Content */}
       <div ref={contentRef} style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
-        <div style={{ flex: 1, padding: "44px 52px 40px", maxWidth: 980, width: "100%" }}>
-          {view === "home" && <HomeView setView={setView} />}
-          {view === "ops" && <OpsView tab={opsTab} setTab={setOpsTab} activeStage={activeStage} setActiveStage={setActiveStage} setOpenDrawer={setOpenDrawer} />}
-          {view === "workflow" && <WorkflowView activeActivity={activeActivity} setActiveActivity={setActiveActivity} setView={setView} setOpsTab={setOpsTab} />}
+        <div style={{ flex: 1, padding: "48px 56px 48px", width: "100%" }}>
+          {exampleView === "journeymap" && <JourneyMapExampleView onBack={() => setExampleView(null)} />}
+          {exampleView === "blueprint" && <ServiceBlueprintExampleView onBack={() => setExampleView(null)} />}
+          {!exampleView && view === "home" && <HomeView setView={setView} />}
+          {!exampleView && view === "ops" && <OpsView tab={opsTab} setTab={setOpsTab} activeStage={activeStage} setActiveStage={setActiveStage} setOpenDrawer={setOpenDrawer} setExampleView={setExampleView} />}
+          {!exampleView && view === "workflow" && <WorkflowView activeActivity={activeActivity} setActiveActivity={setActiveActivity} setView={setView} setOpsTab={setOpsTab} />}
         </div>
         <div style={{ borderTop: `1px solid ${T.border}`, padding: "12px 52px", display: "flex", justifyContent: "space-between", alignItems: "center", background: T.white, flexShrink: 0 }}>
           <div style={{ fontFamily: ff, fontSize: 13, color: T.light }}>EXD Studio · Andrew Smith and Luke Watson · RAA · May 2026</div>
@@ -1103,14 +1109,14 @@ function LandingCard({ label, title, desc, icon, onClick, tags }) {
   );
 }
 
-function OpsView({ tab, setTab, activeStage, setActiveStage, setOpenDrawer }) {
+function OpsView({ tab, setTab, activeStage, setActiveStage, setOpenDrawer, setExampleView }) {
   const stagesMap = { intake: INTAKE_STAGES, selfserve: SELFSERVE_STAGES, discovery: DISCOVERY_STAGES, delivery: DELIVERY_STAGES, qa: QA_STAGES, dualtrack: DUALTRACK_STAGES };
   return (
     <div>
       <div style={{ marginBottom: 6 }}><span style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal }}>Section 1</span></div>
       <H2>EXD Operations Manual</H2>
       <P s={{ color: T.muted, marginBottom: 22 }}>Interactive workflow guides for every stage of EXD work. Click a stage to see detail, click a step to open the full guide.</P>
-      <div style={{ display: "flex", gap: 2, marginBottom: 28, borderBottom: `1px solid ${T.border}`, overflowX: "auto", paddingBottom: 0 }}>
+      <div style={{ display: "flex", gap: 2, marginBottom: 28, borderBottom: `1px solid ${T.border}`, flexWrap: "wrap", paddingBottom: 0 }}>
         {OPS_TABS.map(t => (
           <button key={t.id} className={`tab-btn${tab === t.id ? " active" : ""}`} onClick={() => setTab(t.id)}
             style={{ fontFamily: ff, fontSize: 13.5, fontWeight: tab === t.id ? 600 : 400, color: tab === t.id ? T.teal : T.muted, background: "transparent", border: "none", borderBottom: `2px solid transparent`, padding: "9px 13px", cursor: "pointer", whiteSpace: "nowrap", transition: "all .15s", marginBottom: -1 }}>
@@ -1120,30 +1126,31 @@ function OpsView({ tab, setTab, activeStage, setActiveStage, setOpenDrawer }) {
       </div>
       {tab === "decisionlog"
         ? <DecisionLogView setTab={setTab} setActiveStage={setActiveStage} />
-        : <FlowTabView stages={stagesMap[tab] || []} activeStage={activeStage} setActiveStage={setActiveStage} setOpenDrawer={setOpenDrawer} />
+        : <FlowTabView stages={stagesMap[tab] || []} activeStage={activeStage} setActiveStage={setActiveStage} setOpenDrawer={setOpenDrawer} setExampleView={setExampleView} />
       }
     </div>
   );
 }
 
-function FlowTabView({ stages, activeStage, setActiveStage, setOpenDrawer }) {
+function FlowTabView({ stages, activeStage, setActiveStage, setOpenDrawer, setExampleView }) {
   const active = stages.find(s => s.id === activeStage);
+  const hasRightCol = active && (active.prompt || active.template);
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: 26, overflowX: "auto", paddingBottom: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: 26, flexWrap: "wrap", rowGap: 8 }}>
         {stages.map((s, i) => (
-          <div key={s.id} style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+          <div key={s.id} style={{ display: "flex", alignItems: "center" }}>
             <div className={`stage-box${activeStage === s.id ? " active" : ""}`} onClick={() => setActiveStage(activeStage === s.id ? null : s.id)}
-              style={{ background: activeStage === s.id ? "#eef7f4" : T.white, border: `1px solid ${activeStage === s.id ? T.teal : T.border}`, borderRadius: 10, padding: "9px 13px", minWidth: 108, textAlign: "center", transition: "all .15s" }}>
-              <div style={{ fontFamily: ff, fontSize: 10, fontWeight: 700, color: activeStage === s.id ? T.teal : T.light, letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 3 }}>{i + 1}</div>
-              <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: activeStage === s.id ? T.navy : T.text, lineHeight: 1.3 }}>{s.short}</div>
+              style={{ background: activeStage === s.id ? "#eef7f4" : T.white, border: `1px solid ${activeStage === s.id ? T.teal : T.border}`, borderRadius: 12, padding: "12px 16px", minWidth: 140, textAlign: "center", transition: "all .15s" }}>
+              <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: activeStage === s.id ? T.teal : T.light, letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 3 }}>{i + 1}</div>
+              <div style={{ fontFamily: ff, fontSize: 13, fontWeight: 600, color: activeStage === s.id ? T.navy : T.text, lineHeight: 1.3 }}>{s.short}</div>
             </div>
-            {i < stages.length - 1 && <div style={{ width: 26, display: "flex", alignItems: "center", justifyContent: "center", color: T.light, fontSize: 14, flexShrink: 0 }}>→</div>}
+            {i < stages.length - 1 && <div style={{ width: 26, display: "flex", alignItems: "center", justifyContent: "center", color: T.light, fontSize: 14 }}>→</div>}
           </div>
         ))}
       </div>
       {active && (
-        <div style={{ background: T.white, border: `1px solid ${T.border}`, borderRadius: 14, padding: "26px 30px", marginBottom: 22 }}>
+        <div style={{ background: T.white, border: `1px solid ${T.border}`, borderLeft: `3px solid ${T.teal}`, borderRadius: 14, padding: "26px 30px", marginBottom: 22 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, gap: 16 }}>
             <div>
               <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal, marginBottom: 5 }}>Stage detail</div>
@@ -1152,20 +1159,39 @@ function FlowTabView({ stages, activeStage, setActiveStage, setOpenDrawer }) {
             <button onClick={() => setActiveStage(null)} style={{ background: "none", border: `1px solid ${T.border}`, borderRadius: 8, padding: "6px 14px", fontFamily: ff, fontSize: 13, color: T.muted, cursor: "pointer" }}>Close ×</button>
           </div>
           {active.roles && <Tags rs={active.roles} />}
-          <P>{active.desc}</P>
-          {active.boxes && active.boxes.map((b, i) => <Box key={i} type={b.type} label={b.label}><P s={{ marginBottom: 0, fontSize: 15 }}>{b.text}</P></Box>)}
-          {active.whoWhat && <><H3 mt={18}>Who does what</H3><WhoWhat rows={active.whoWhat} /></>}
-          {active.steps && (
-            <>
-              <H3 mt={4}>Steps</H3>
-              {active.steps.map((s, i) => (
-                <Step key={i} n={i + 1} title={s.title} desc={s.desc} onClick={() => setOpenDrawer({ title: s.title, desc: s.desc, roles: active.roles, steps: active.steps, tips: active.tips, prompt: active.prompt, template: active.template })} />
-              ))}
-            </>
-          )}
-          {active.prompt && <><Label>Claude prompt</Label><Prompt text={active.prompt} /></>}
-          {active.template && <><Label>Template</Label><pre style={{ fontFamily: "monospace", fontSize: 13, background: "#f5f5f0", padding: "14px 18px", borderRadius: 8, overflowX: "auto", lineHeight: 1.6, color: T.text, whiteSpace: "pre-wrap" }}>{active.template}</pre></>}
-          {active.tips && <><Label>Tips</Label><Bul items={active.tips} /></>}
+          <div style={{ display: "flex", gap: 36, alignItems: "flex-start" }}>
+            <div style={{ flex: hasRightCol ? "0 0 55%" : "1 1 100%", minWidth: 0 }}>
+              <P>{active.desc}</P>
+              {active.boxes && active.boxes.map((b, i) => <Box key={i} type={b.type} label={b.label}><P s={{ marginBottom: 0, fontSize: 15 }}>{b.text}</P></Box>)}
+              {active.whoWhat && <><H3 mt={18}>Who does what</H3><WhoWhat rows={active.whoWhat} /></>}
+              {active.steps && (
+                <>
+                  <H3 mt={4}>Steps</H3>
+                  {active.steps.map((s, i) => (
+                    <Step key={i} n={i + 1} title={s.title} desc={s.desc} onClick={() => setOpenDrawer({ title: s.title, desc: s.desc, roles: active.roles, steps: active.steps, tips: active.tips, prompt: active.prompt, template: active.template })} />
+                  ))}
+                </>
+              )}
+              {active.tips && <><Label>Tips</Label><Bul items={active.tips} /></>}
+              {active.exampleButton && setExampleView && (
+                <div style={{ marginTop: 20 }}>
+                  <button
+                    className={active.exampleButton === "journeymap" ? "example-btn-green" : "example-btn-blue"}
+                    onClick={() => setExampleView(active.exampleButton)}
+                    style={{ fontFamily: ff }}
+                  >
+                    {active.exampleButton === "journeymap" ? "View example journey map →" : "View example service blueprint →"}
+                  </button>
+                </div>
+              )}
+            </div>
+            {hasRightCol && (
+              <div style={{ flex: "0 0 calc(45% - 36px)", minWidth: 0 }}>
+                {active.prompt && <><Label>Claude prompt</Label><Prompt text={active.prompt} /></>}
+                {active.template && <><Label>Template</Label><pre style={{ fontFamily: "monospace", fontSize: 13, background: "#f5f5f0", padding: "14px 18px", borderRadius: 8, overflowX: "auto", lineHeight: 1.6, color: T.text, whiteSpace: "pre-wrap" }}>{active.template}</pre></>}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -1233,15 +1259,72 @@ Signed: [Names and roles]`}</pre>
   );
 }
 
+const ALL_PATHWAYS = [
+  { id: "dualtrack", label: "Dual-track Discovery", color: "#6d28d9", bg: "#f5f3ff", badge: "#7c3aed", badgeText: "#fff" },
+  { id: "discovery", label: "Squad Work — Discovery", color: "#92400e", bg: "#fffbf0", badge: "#d97706", badgeText: "#fff" },
+  { id: "delivery", label: "Squad Work — Delivery", color: T.teal, bg: "#f0faf7", badge: T.teal, badgeText: "#fff" },
+  { id: "designsystem", label: "Design System / Components", color: "#1e40af", bg: "#eff6ff", badge: "#1e40af", badgeText: "#fff" },
+];
+
+const DUALTRACK_WORKFLOW = [
+  { id: "dt1", phase: "p1", pathway: "dualtrack", label: "Identify strategic need", desc: "Cross-channel problem visible in multiple squad backlogs or strategic planning.", roles: ["service", "srmgr", "uxmgr"], inputs: ["Squad backlogs", "Strategic plan"], outputs: ["Problem statement", "Sponsorship confirmed"], opsLink: { tab: "dualtrack", stage: "strategic", label: "Strategic Intake in Dual-track tab" } },
+  { id: "dt2", phase: "p2", pathway: "dualtrack", label: "Scope + existing research", desc: "Review what is already known. Avoid duplicating research. Define gaps.", roles: ["service", "uxd", "ba"], inputs: ["Existing research", "Analytics"], outputs: ["Research gap list", "Scope definition"], opsLink: { tab: "dualtrack", stage: "scope2", label: "Scope Investigation in Dual-track tab" } },
+  { id: "dt3", phase: "p3", pathway: "dualtrack", label: "Form cross-functional team", desc: "Assemble representatives from each affected squad. Service Design leads.", roles: ["service", "uxd", "content", "ba", "product"], inputs: ["Stakeholder map"], outputs: ["Core team formed", "Cadence agreed"], opsLink: { tab: "dualtrack", stage: "formteam", label: "Form Team in Dual-track tab" } },
+  { id: "dt4", phase: "p4", pathway: "dualtrack", label: "Service-level research", desc: "Cross-channel interviews and synthesis. Multiple touchpoints, not just one product.", roles: ["service", "uxd", "content"], inputs: ["Research approach", "Recruited participants"], outputs: ["Synthesis notes", "Cross-channel themes"], opsLink: { tab: "dualtrack", stage: "research2", label: "Service Research in Dual-track tab" } },
+  { id: "dt5", phase: "p5", pathway: "dualtrack", label: "Service blueprint", desc: "Map customer journey against backstage processes. Reveals systemic causes of pain.", roles: ["service", "uxd", "ba"], inputs: ["Research synthesis"], outputs: ["Service blueprint", "Updated journey maps"], opsLink: { tab: "dualtrack", stage: "blueprint", label: "Service Blueprint in Dual-track tab" } },
+  { id: "dt6", phase: "p6", pathway: "dualtrack", label: "Allocate to squad backlogs", desc: "Opportunities prioritised and allocated. Some require cross-squad coordination.", roles: ["service", "uxmgr", "srmgr", "product"], inputs: ["Service blueprint", "Opportunity list"], outputs: ["Squad backlog items", "Monitoring framework"], opsLink: { tab: "dualtrack", stage: "opportunities", label: "Identify Opportunities in Dual-track tab" } },
+];
+
+const ALL_ACTIVITIES = [...DUALTRACK_WORKFLOW, ...WORKFLOW_ACTIVITIES];
+
+function ActivityDrawer({ activity, onClose, setView, setOpsTab }) {
+  if (!activity) return null;
+  const pw = ALL_PATHWAYS.find(p => p.id === activity.pathway) || PATHWAYS.find(p => p.id === activity.pathway);
+  const ph = PHASES.find(p => p.id === activity.phase);
+  return (
+    <>
+      <div className="drawer-overlay" onClick={onClose} />
+      <div style={{ position: "fixed", top: 0, right: 0, width: "min(560px, 42vw)", height: "100vh", background: "#fff", boxShadow: "-4px 0 32px rgba(0,0,0,.14)", zIndex: 201, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+        <div style={{ background: T.navy, padding: "22px 28px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexShrink: 0, borderLeft: `4px solid ${pw?.badge || T.teal}` }}>
+          <div>
+            <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#5ce0b8", marginBottom: 4 }}>Activity detail</div>
+            <h2 style={{ fontFamily: ff, fontSize: 20, fontWeight: 700, color: "#fff", margin: 0, lineHeight: 1.2 }}>{activity.label}</h2>
+            <div style={{ fontFamily: ff, fontSize: 12, color: "rgba(255,255,255,.55)", marginTop: 4 }}>{pw?.label} · {ph?.label}</div>
+          </div>
+          <button className="close-btn" onClick={onClose} style={{ background: "rgba(255,255,255,.08)", border: "none", color: "#fff", width: 34, height: 34, borderRadius: "50%", cursor: "pointer", fontFamily: ff, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginLeft: 16 }}>×</button>
+        </div>
+        <div style={{ padding: "24px 28px", flex: 1 }}>
+          <Tags rs={activity.roles} />
+          <P>{activity.desc}</P>
+          {activity.inputs && <><H3 mt={16}>Inputs</H3><Bul items={activity.inputs} /></>}
+          {activity.outputs && <><H3 mt={12}>Outputs</H3><Bul items={activity.outputs} /></>}
+          {activity.opsLink && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${T.border}` }}>
+              <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal, marginBottom: 8 }}>Connected to Operations Manual</div>
+              <button onClick={() => { setView("ops"); setOpsTab(activity.opsLink.tab); onClose(); }}
+                style={{ fontFamily: ff, fontSize: 13, fontWeight: 600, color: T.teal, background: T.infoBg, border: `1px solid ${T.teal}33`, borderRadius: 8, padding: "8px 16px", cursor: "pointer" }}>
+                {activity.opsLink.label} →
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
 function WorkflowView({ activeActivity, setActiveActivity, setView, setOpsTab }) {
-  const activity = WORKFLOW_ACTIVITIES.find(a => a.id === activeActivity);
+  const activity = ALL_ACTIVITIES.find(a => a.id === activeActivity);
+  const COL_W = 220;
+  const totalW = PHASES.length * COL_W;
+
   return (
     <div>
       <div style={{ marginBottom: 6 }}><span style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal }}>Section 2</span></div>
       <H2>UX Team End-to-End Workflow</H2>
-      <P s={{ color: T.muted, marginBottom: 24 }}>Six phases, three work pathways, and all activities from intake to delivery. Click any activity card to see the full detail and how it connects to the Operations Manual.</P>
+      <P s={{ color: T.muted, marginBottom: 24 }}>Six phases, four work pathways, and all activities from intake to delivery. Click any activity card to see the full detail and how it connects to the Operations Manual.</P>
       <div style={{ display: "flex", gap: 14, marginBottom: 20, flexWrap: "wrap" }}>
-        {PATHWAYS.map(pw => (
+        {ALL_PATHWAYS.map(pw => (
           <div key={pw.id} style={{ display: "flex", alignItems: "center", gap: 7 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, background: pw.badge }} />
             <span style={{ fontFamily: ff, fontSize: 13, color: T.muted }}>{pw.label}</span>
@@ -1249,74 +1332,76 @@ function WorkflowView({ activeActivity, setActiveActivity, setView, setOpsTab })
         ))}
       </div>
 
-      {/* Grid */}
-      <div style={{ border: `1px solid ${T.border}`, borderRadius: 14, overflow: "hidden", marginBottom: 28 }}>
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, background: T.navy }}>
-          {PHASES.map(ph => (
-            <div key={ph.id} id={ph.id} style={{ padding: "12px 12px", borderRight: `1px solid rgba(255,255,255,.08)` }}>
-              <div style={{ fontFamily: ff, fontSize: 9, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#5ce0b8", marginBottom: 3 }}>Phase {ph.n}</div>
-              <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: "#fff", lineHeight: 1.3 }}>{ph.label}</div>
+      {/* Scrollable diagram */}
+      <div style={{ overflowX: "auto", marginBottom: 28, border: `1px solid ${T.border}`, borderRadius: 14 }}>
+        <div style={{ minWidth: totalW + 160, display: "flex" }}>
+          {/* Swim lane labels column */}
+          <div style={{ width: 160, flexShrink: 0, background: T.navy }}>
+            <div style={{ height: 52, borderBottom: "1px solid rgba(255,255,255,.08)", display: "flex", alignItems: "center", padding: "0 14px" }}>
+              <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "rgba(255,255,255,.35)" }}>Pathway</span>
             </div>
-          ))}
-        </div>
-        {PATHWAYS.map(pw => (
-          <div key={pw.id} style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, borderTop: `1px solid ${T.border}`, background: pw.bg }}>
-            {PHASES.map(ph => {
-              const acts = WORKFLOW_ACTIVITIES.filter(a => a.phase === ph.id && a.pathway === pw.id);
-              return (
-                <div key={ph.id} style={{ padding: "8px", borderRight: `1px solid ${T.border}`, minHeight: 70 }}>
-                  {acts.map(act => (
-                    <div key={act.id} className="phase-card" onClick={() => setActiveActivity(activeActivity === act.id ? null : act.id)}
-                      style={{ background: activeActivity === act.id ? T.white : "rgba(255,255,255,.75)", border: `1px solid ${activeActivity === act.id ? pw.color : T.border}`, borderRadius: 7, padding: "7px 8px", marginBottom: 5, cursor: "pointer", transition: "all .15s" }}>
-                      <div style={{ display: "flex", alignItems: "flex-start", gap: 5 }}>
-                        <div style={{ width: 7, height: 7, borderRadius: 2, background: pw.badge, flexShrink: 0, marginTop: 3 }} />
-                        <div style={{ fontFamily: ff, fontSize: 11.5, fontWeight: 600, color: T.navy, lineHeight: 1.35 }}>{act.label}</div>
-                      </div>
-                    </div>
-                  ))}
+            {ALL_PATHWAYS.map(pw => (
+              <div key={pw.id} style={{ borderTop: `1px solid rgba(255,255,255,.06)`, minHeight: 120, display: "flex", alignItems: "center", padding: "12px 14px", background: pw.bg + "22" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                  <div style={{ width: 8, height: 8, borderRadius: 2, background: pw.badge, flexShrink: 0 }} />
+                  <span style={{ fontFamily: ff, fontSize: 11, fontWeight: 600, color: "#fff", lineHeight: 1.3, opacity: 0.85 }}>{pw.label}</span>
                 </div>
-              );
-            })}
-          </div>
-        ))}
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, borderTop: `2px solid ${T.border}`, background: T.navyBg }}>
-          {PHASES.map(ph => {
-            const cadence = STUDIO_CADENCE.filter(c => c.phase === ph.id);
-            return (
-              <div key={ph.id} style={{ padding: "8px", borderRight: `1px solid ${T.border}` }}>
-                {cadence.map((c, i) => <div key={i} style={{ fontFamily: ff, fontSize: 11, color: T.navy, padding: "3px 7px", background: "rgba(12,28,56,.07)", borderRadius: 5, marginBottom: 3 }}>{c.label}</div>)}
               </div>
-            );
-          })}
+            ))}
+            <div style={{ borderTop: "2px solid rgba(255,255,255,.12)", minHeight: 44, display: "flex", alignItems: "center", padding: "0 14px" }}>
+              <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,.4)", textTransform: "uppercase", letterSpacing: ".06em" }}>Studio Cadence</span>
+            </div>
+          </div>
+
+          {/* Grid columns */}
+          <div style={{ flex: 1 }}>
+            {/* Phase headers */}
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, background: T.navy }}>
+              {PHASES.map(ph => (
+                <div key={ph.id} id={ph.id} style={{ padding: "14px 12px", borderLeft: "1px solid rgba(255,255,255,.08)", minWidth: COL_W }}>
+                  <div style={{ fontFamily: ff, fontSize: 9, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#5ce0b8", marginBottom: 3 }}>Phase {ph.n}</div>
+                  <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: "#fff", lineHeight: 1.3 }}>{ph.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Pathway rows */}
+            {ALL_PATHWAYS.map(pw => (
+              <div key={pw.id} style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, borderTop: `1px solid ${T.border}`, background: pw.bg }}>
+                {PHASES.map(ph => {
+                  const acts = ALL_ACTIVITIES.filter(a => a.phase === ph.id && a.pathway === pw.id);
+                  return (
+                    <div key={ph.id} style={{ padding: "8px", borderLeft: `1px solid ${T.border}`, minHeight: 120, minWidth: COL_W }}>
+                      {acts.map(act => (
+                        <div key={act.id} className="activity-card" onClick={() => setActiveActivity(activeActivity === act.id ? null : act.id)}
+                          style={{ background: activeActivity === act.id ? T.white : "rgba(255,255,255,.85)", border: `1px solid ${activeActivity === act.id ? pw.color : T.border}`, borderLeft: `3px solid ${pw.badge}`, borderRadius: 8, padding: "10px 11px", marginBottom: 6, cursor: "pointer", transition: "all .15s", minHeight: 80 }}>
+                          <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, color: T.navy, lineHeight: 1.3, marginBottom: 5 }}>{act.label}</div>
+                          <div style={{ fontFamily: ff, fontSize: 11, color: T.muted, lineHeight: 1.45, marginBottom: 6 }}>{act.desc.length > 80 ? act.desc.slice(0, 80) + "…" : act.desc}</div>
+                          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                            {act.roles.slice(0, 3).map(r => <span key={r} style={{ fontFamily: ff, fontSize: 10, fontWeight: 600, padding: "2px 6px", borderRadius: 100, background: ROLES[r]?.bg, color: ROLES[r]?.c }}>{ROLES[r]?.l}</span>)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+
+            {/* Studio cadence row */}
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, borderTop: `2px solid ${T.border}`, background: T.navyBg }}>
+              {PHASES.map(ph => {
+                const cadence = STUDIO_CADENCE.filter(c => c.phase === ph.id);
+                return (
+                  <div key={ph.id} style={{ padding: "8px", borderLeft: `1px solid ${T.border}`, minWidth: COL_W }}>
+                    {cadence.map((c, i) => <div key={i} style={{ fontFamily: ff, fontSize: 11, color: T.navy, padding: "3px 7px", background: "rgba(12,28,56,.07)", borderRadius: 5, marginBottom: 3 }}>{c.label}</div>)}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Activity panel */}
-      {activity && (
-        <div style={{ background: T.white, border: `1px solid ${T.border}`, borderRadius: 14, padding: "26px 30px", marginBottom: 28 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-            <div>
-              <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal, marginBottom: 5 }}>Activity detail</div>
-              <h3 style={{ fontFamily: ff, fontSize: 22, fontWeight: 700, color: T.navy, margin: 0 }}>{activity.label}</h3>
-              <div style={{ fontFamily: ff, fontSize: 13, color: T.muted, marginTop: 4 }}>{PATHWAYS.find(p => p.id === activity.pathway)?.label} · {PHASES.find(p => p.id === activity.phase)?.label}</div>
-            </div>
-            <button onClick={() => setActiveActivity(null)} style={{ background: "none", border: `1px solid ${T.border}`, borderRadius: 8, padding: "6px 14px", fontFamily: ff, fontSize: 13, color: T.muted, cursor: "pointer" }}>Close ×</button>
-          </div>
-          <Tags rs={activity.roles} />
-          <P>{activity.desc}</P>
-          {activity.inputs && <><H3 mt={16}>Inputs</H3><Bul items={activity.inputs} /></>}
-          {activity.outputs && <><H3 mt={12}>Outputs</H3><Bul items={activity.outputs} /></>}
-          {activity.opsLink && (
-            <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${T.border}` }}>
-              <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal, marginBottom: 8 }}>Connected to Operations Manual</div>
-              <button onClick={() => { setView("ops"); setOpsTab(activity.opsLink.tab); }}
-                style={{ fontFamily: ff, fontSize: 14, fontWeight: 600, color: T.teal, background: T.infoBg, border: `1px solid ${T.teal}33`, borderRadius: 8, padding: "8px 16px", cursor: "pointer" }}>
-                {activity.opsLink.label} →
-              </button>
-            </div>
-          )}
-        </div>
-      )}
 
       <H3 mt={12}>Phase overview</H3>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginTop: 14 }}>
@@ -1332,6 +1417,355 @@ function WorkflowView({ activeActivity, setActiveActivity, setView, setOpsTab })
             <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal, marginBottom: 5 }}>{ph.phase}</div>
             <div style={{ fontFamily: ff, fontSize: 14, fontWeight: 700, color: T.navy, marginBottom: 7 }}>{ph.title}</div>
             <P s={{ fontSize: 13, color: T.muted, marginBottom: 0, lineHeight: 1.6 }}>{ph.desc}</P>
+          </div>
+        ))}
+      </div>
+
+      <ActivityDrawer activity={activity} onClose={() => setActiveActivity(null)} setView={setView} setOpsTab={setOpsTab} />
+    </div>
+  );
+}
+
+// ── Journey Map Example View ──────────────────────────────────────────────────
+
+const JM_STAGES = [
+  {
+    id: 1, label: "Receive renewal notice", channel: "Email",
+    emotion: { label: "Cautious", pct: 65, color: "#f59e0b" },
+    actions: [
+      { text: "Opens renewal email on mobile", note: "6/9 opened on phone first" },
+      { text: "Scans for price", note: "Eye-tracking: price is first fixation" },
+      { text: "Clicks 'Review your renewal' CTA", note: "3/9 went to My RAA directly" },
+    ],
+    thinking: [
+      { text: '"Has my premium gone up?"', pax: "P1,P3,P5,P7,P8" },
+      { text: '"Do I need to do anything or auto-renew?"', pax: "P2,P4,P8" },
+      { text: '"What am I covered for again?"', pax: "P9" },
+    ],
+  },
+  {
+    id: 2, label: "Review current policy", channel: "Web (My RAA)",
+    emotion: { label: "Uncertain", pct: 50, color: "#f59e0b" },
+    actions: [
+      { text: "Logs into My RAA", note: "2/9 reset password" },
+      { text: "Navigates to policy summary", note: "Most via top nav, 2 used search" },
+      { text: "Scans vehicle and address details", note: "Looking for changes" },
+      { text: "Checks coverage and excess", note: "4/9 didn't know their excess" },
+    ],
+    thinking: [
+      { text: '"Is everything the same as last year?"', pax: "P1,P2,P5,P7" },
+      { text: '"Did they update my address? I moved."', pax: "P3" },
+      { text: '"What is my excess again?"', pax: "P4,P6,P8,P9" },
+    ],
+  },
+  {
+    id: 3, label: "Update personal details", channel: "Web (My RAA)",
+    emotion: { label: "Frustrated", pct: 17, color: "#ef4444" },
+    dropOff: "34%",
+    actions: [
+      { text: "Clicks 'Update details'", note: "Clear CTA, no issues" },
+      { text: "Empty vehicle form presented", note: "7/9 reacted negatively" },
+      { text: "Attempts to fill from memory", note: "Only 2/9 had rego" },
+      { text: "Abandons form", note: "34% funnel drop-off" },
+      { text: "Most don't return same session", note: "Return within 24hrs: 41%" },
+    ],
+    thinking: [
+      { text: '"Why re-enter this? You already have my details."', pax: "P1–P9 (7/9)" },
+      { text: '"I don\'t have my rego memorised."', pax: "P1,P4,P5,P8" },
+      { text: '"I\'ll come back when I find my papers."', pax: "P3,P5,P8" },
+    ],
+  },
+  {
+    id: 4, label: "Review quote + compare", channel: "Web + external",
+    emotion: { label: "Weighing up", pct: 41, color: "#f59e0b" },
+    actions: [
+      { text: "Reviews updated premium", note: "Scroll straight to number" },
+      { text: "Looks for coverage details", note: "5/9 unsure what they pay for" },
+      { text: "Opens competitor tabs", note: "6/9 opened at least one" },
+      { text: "Checks for loyalty discount", note: "Only 1/9 found it" },
+    ],
+    thinking: [
+      { text: '"Good deal or am I being lazy?"', pax: "P1,P3,P5,P7" },
+      { text: '"What am I getting for this price?"', pax: "P2,P4,P6,P9" },
+      { text: '"Years with RAA — any benefit?"', pax: "P5,P8" },
+    ],
+  },
+  {
+    id: 5, label: "Confirm + pay", channel: "Web (My RAA)",
+    emotion: { label: "Relieved", pct: 75, color: "#10b981" },
+    actions: [
+      { text: "Selects payment (most saved card)", note: "7/9 had card on file" },
+      { text: "Looks for review step", note: "4/9 expected summary" },
+      { text: "Confirms renewal", note: "Quick for those who got here" },
+      { text: "Gets confirmation email", note: "Checked immediately by 5/9" },
+    ],
+    thinking: [
+      { text: '"Done for another year."', pax: "P1,P5,P7" },
+      { text: '"Did I check everything? No review step."', pax: "P2,P4,P6,P9" },
+      { text: '"Hope details are right."', pax: "P3,P8" },
+    ],
+  },
+];
+
+const JM_METRICS = [
+  { label: "Email open rate", value: "72%", trend: "stable" },
+  { label: "Click-through rate", value: "48%", trend: "up" },
+  { label: "Policy page CSAT", value: "3.1/5", trend: "down" },
+  { label: "Task completion rate", value: "58%", trend: "down" },
+  { label: "Form CSAT", value: "1.8/5", trend: "down" },
+  { label: "Quote-to-payment", value: "61%", trend: "stable" },
+  { label: "Payment completion", value: "94%", trend: "stable" },
+  { label: "Post-renewal NPS", value: "+32", trend: "down" },
+];
+
+function TrendIcon({ trend }) {
+  if (trend === "up") return <span style={{ color: "#10b981", fontWeight: 700 }}>↑</span>;
+  if (trend === "down") return <span style={{ color: "#ef4444", fontWeight: 700 }}>↓</span>;
+  return <span style={{ color: "#94a3b8", fontWeight: 700 }}>→</span>;
+}
+
+function EmotionBar({ pct, color }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+      <div style={{ flex: 1, height: 6, background: "#e2e8f0", borderRadius: 3 }}>
+        <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 3 }} />
+      </div>
+      <span style={{ fontFamily: ff, fontSize: 11, fontWeight: 600, color, minWidth: 30 }}>{pct}%</span>
+    </div>
+  );
+}
+
+function JourneyMapExampleView({ onBack }) {
+  return (
+    <div>
+      <button onClick={onBack} style={{ fontFamily: ff, fontSize: 13, fontWeight: 600, color: T.teal, background: "none", border: `1px solid ${T.border}`, borderRadius: 8, padding: "7px 14px", cursor: "pointer", marginBottom: 24, display: "flex", alignItems: "center", gap: 6 }}>← Back</button>
+      <div style={{ marginBottom: 4 }}><span style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal }}>Discovery · Journey map example</span></div>
+      <h2 style={{ fontFamily: ff, fontSize: 28, fontWeight: 700, color: T.navy, marginBottom: 6, lineHeight: 1.2 }}>Quote to buy — renewal flow</h2>
+      <p style={{ fontFamily: ff, fontSize: 14, color: T.muted, marginBottom: 28, lineHeight: 1.5 }}>Living journey map · 9 interviews + funnel analytics + NPS + CSAT · Last updated May 2026</p>
+
+      {/* Metrics */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 28 }}>
+        {JM_METRICS.map((m, i) => (
+          <div key={i} style={{ background: T.white, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px 14px" }}>
+            <div style={{ fontFamily: ff, fontSize: 11, color: T.muted, marginBottom: 4 }}>{m.label}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontFamily: ff, fontSize: 20, fontWeight: 700, color: T.navy }}>{m.value}</span>
+              <TrendIcon trend={m.trend} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Emotion curve header */}
+      <div style={{ background: T.white, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 20px", marginBottom: 24 }}>
+        <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.muted, marginBottom: 10 }}>Emotion curve</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12 }}>
+          {JM_STAGES.map(s => (
+            <div key={s.id}>
+              <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: s.dropOff ? "#ef4444" : T.navy, marginBottom: 6 }}>{s.emotion.label}{s.dropOff && <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 700, background: "#fee2e2", color: "#ef4444", borderRadius: 4, padding: "1px 5px", marginLeft: 5 }}>↓ Drop-off {s.dropOff}</span>}</div>
+              <EmotionBar pct={s.emotion.pct} color={s.emotion.color} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Stage table */}
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}>
+          <thead>
+            <tr>
+              {JM_STAGES.map(s => (
+                <th key={s.id} style={{ fontFamily: ff, fontSize: 13, fontWeight: 700, color: s.dropOff ? "#ef4444" : T.navy, background: s.dropOff ? "#fff5f5" : T.navyBg, border: `1px solid ${T.border}`, padding: "12px 14px", textAlign: "left", verticalAlign: "top" }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: T.teal, textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 4 }}>Stage {s.id}</div>
+                  {s.label}
+                  {s.dropOff && <div style={{ fontSize: 11, fontWeight: 700, color: "#ef4444", marginTop: 4 }}>DROP-OFF {s.dropOff}</div>}
+                </th>
+              ))}
+            </tr>
+            <tr>
+              {JM_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: T.muted, background: T.white, border: `1px solid ${T.border}`, padding: "8px 14px", textTransform: "uppercase", letterSpacing: ".04em" }}>{s.channel}</td>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {/* Actions */}
+            <tr>
+              <td colSpan={5} style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: T.teal, background: T.infoBg, border: `1px solid ${T.border}`, padding: "6px 14px", textTransform: "uppercase", letterSpacing: ".06em" }}>Actions</td>
+            </tr>
+            <tr>
+              {JM_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 13, color: T.text, background: T.white, border: `1px solid ${T.border}`, padding: "12px 14px", verticalAlign: "top" }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                    {s.actions.map((a, i) => (
+                      <li key={i} style={{ marginBottom: 8, lineHeight: 1.45 }}>
+                        <div style={{ fontWeight: 500 }}>{a.text}</div>
+                        {a.note && <div style={{ fontSize: 11, color: T.muted, marginTop: 2, fontStyle: "italic" }}>{a.note}</div>}
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+              ))}
+            </tr>
+            {/* Thinking */}
+            <tr>
+              <td colSpan={5} style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: "#7c3aed", background: "#f5f3ff", border: `1px solid ${T.border}`, padding: "6px 14px", textTransform: "uppercase", letterSpacing: ".06em" }}>Thinking</td>
+            </tr>
+            <tr>
+              {JM_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 13, color: T.text, background: "#fefcff", border: `1px solid ${T.border}`, padding: "12px 14px", verticalAlign: "top" }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                    {s.thinking.map((t, i) => (
+                      <li key={i} style={{ marginBottom: 8, lineHeight: 1.45 }}>
+                        <div style={{ fontStyle: "italic", color: T.text }}>{t.text}</div>
+                        <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{t.pax}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ── Service Blueprint Example View ────────────────────────────────────────────
+
+const SB_STAGES = [
+  {
+    id: 1, label: "Receive renewal notice",
+    frontstage: ["Opens email on mobile", "Scans for price change", "Clicks CTA to My RAA"],
+    backstage: ["Campaign system sends automated email 30 days before expiry", "Policy system provides premium amount", "No year-on-year comparison calculated"],
+    support: ["Email platform: Salesforce Marketing Cloud", "Policy database", "No API connection between old and new premium"],
+    pain: { text: "Email system has current premium but no comparison logic. Year-on-year calc would require a new data join.", level: "amber" },
+  },
+  {
+    id: 2, label: "Review current policy",
+    frontstage: ["Logs into My RAA", "Navigates to policy summary", "Checks vehicle and address details"],
+    backstage: ["Authentication via SSO", "Policy API serves summary data", "No change-detection logic exists"],
+    support: ["Identity platform", "Policy microservice", "Content managed in CMS — no diff capability"],
+    pain: { text: "Policy page renders current state only. No mechanism to highlight what changed from last year — the system doesn't store previous-year snapshots for comparison.", level: "amber" },
+  },
+  {
+    id: 3, label: "Update personal details",
+    frontstage: ["Clicks update details", "Presented with empty form", "Attempts to fill from memory", "Abandons"],
+    backstage: ["Form component renders without pre-fill", "Policy data exists in backend but not passed to form", "No save-draft capability", "Session timeout: 15 min"],
+    support: ["Web platform — no pre-fill API integration", "Policy system data available but not exposed", "No draft storage service exists"],
+    pain: { text: "Biggest backstage failure. The data exists in the policy system but the web platform doesn't call the pre-fill API because it was never built. This single missing integration causes 34% drop-off.", level: "red" },
+  },
+  {
+    id: 4, label: "Review quote + compare",
+    frontstage: ["Reviews premium amount", "Looks for coverage breakdown", "Opens competitor tabs", "Searches for loyalty discount"],
+    backstage: ["Quote engine calculates premium", "Loyalty discount applied but not surfaced in UI", "No comparison feature exists"],
+    support: ["Quote calculation engine", "Loyalty rules engine — discount exists, UI doesn't show it", "No competitor comparison capability"],
+    pain: { text: "Loyalty discount is calculated and applied but the UI layer doesn't surface it. The member doesn't know they're getting a discount. A display issue, not a logic issue.", level: "amber" },
+  },
+  {
+    id: 5, label: "Confirm + pay",
+    frontstage: ["Selects saved payment method", "No review step shown", "Confirms renewal", "Receives confirmation email"],
+    backstage: ["Payment gateway processes transaction", "Policy system updates renewal date", "Confirmation email triggered automatically", "No review step in the flow architecture"],
+    support: ["Payment gateway: Stripe", "Policy update service", "Email automation", "Stepper component has no review variant"],
+    pain: { text: "No review step because the stepper component doesn't have a review variant. This is a design system gap — the component needs a new variant, not a custom build.", level: "amber" },
+  },
+];
+
+function ServiceBlueprintExampleView({ onBack }) {
+  return (
+    <div>
+      <button onClick={onBack} style={{ fontFamily: ff, fontSize: 13, fontWeight: 600, color: "#1e40af", background: "none", border: `1px solid ${T.border}`, borderRadius: 8, padding: "7px 14px", cursor: "pointer", marginBottom: 24, display: "flex", alignItems: "center", gap: 6 }}>← Back</button>
+      <div style={{ marginBottom: 4 }}><span style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#1e40af" }}>Dual-track · Service blueprint example</span></div>
+      <h2 style={{ fontFamily: ff, fontSize: 28, fontWeight: 700, color: T.navy, marginBottom: 6, lineHeight: 1.2 }}>Service blueprint — QTB renewal flow</h2>
+      <p style={{ fontFamily: ff, fontSize: 14, color: T.muted, marginBottom: 20, lineHeight: 1.5 }}>Backstage systems and processes supporting the member journey · May 2026</p>
+
+      <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderLeft: "3px solid #1e40af", borderRadius: "0 8px 8px 0", padding: "12px 16px", marginBottom: 28, fontFamily: ff, fontSize: 14, color: "#1e3a8a", lineHeight: 1.6 }}>
+        The journey map (frontstage member experience) is documented separately. This blueprint focuses on the backstage: the systems, processes, and people that support each stage.
+      </div>
+
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 1000 }}>
+          {/* Stage headers */}
+          <thead>
+            <tr>
+              <th style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, color: T.muted, background: T.navyBg, border: `1px solid ${T.border}`, padding: "10px 14px", textAlign: "left", width: 120 }}>Layer</th>
+              {SB_STAGES.map(s => (
+                <th key={s.id} style={{ fontFamily: ff, fontSize: 13, fontWeight: 700, color: T.navy, background: T.navyBg, border: `1px solid ${T.border}`, padding: "10px 14px", textAlign: "left" }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: T.teal, textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 3 }}>Stage {s.id}</div>
+                  {s.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {/* Frontstage */}
+            <tr>
+              <td style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: T.teal, background: T.infoBg, border: `1px solid ${T.border}`, padding: "8px 14px", verticalAlign: "middle", textTransform: "uppercase", letterSpacing: ".05em" }}>Frontstage<br/><span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, fontSize: 10, color: T.muted }}>Customer actions</span></td>
+              {SB_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 13, background: T.infoBg + "88", border: `1px solid ${T.border}`, padding: "12px 14px", verticalAlign: "top" }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                    {s.frontstage.map((f, i) => <li key={i} style={{ marginBottom: 5, paddingLeft: 12, position: "relative", color: T.text, lineHeight: 1.45 }}><span style={{ position: "absolute", left: 0, top: 7, width: 5, height: 5, borderRadius: "50%", background: T.teal }} />{f}</li>)}
+                  </ul>
+                </td>
+              ))}
+            </tr>
+            {/* Line of visibility */}
+            <tr>
+              <td colSpan={6} style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: T.navy, background: T.navy, border: "none", padding: "6px 14px", textAlign: "center", letterSpacing: ".1em", textTransform: "uppercase", color: "#5ce0b8" }}>— — — LINE OF VISIBILITY — — —</td>
+            </tr>
+            {/* Backstage */}
+            <tr>
+              <td style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: "#92400e", background: "#fffbf0", border: `1px solid ${T.border}`, padding: "8px 14px", verticalAlign: "middle", textTransform: "uppercase", letterSpacing: ".05em" }}>Backstage<br/><span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, fontSize: 10, color: T.muted }}>Staff + system actions</span></td>
+              {SB_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 13, background: "#fffbf0", border: `1px solid ${T.border}`, padding: "12px 14px", verticalAlign: "top" }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                    {s.backstage.map((b, i) => <li key={i} style={{ marginBottom: 5, paddingLeft: 12, position: "relative", color: T.text, lineHeight: 1.45 }}><span style={{ position: "absolute", left: 0, top: 7, width: 5, height: 5, borderRadius: "50%", background: "#d97706" }} />{b}</li>)}
+                  </ul>
+                </td>
+              ))}
+            </tr>
+            {/* Support processes */}
+            <tr>
+              <td style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: "#1e40af", background: "#eff6ff", border: `1px solid ${T.border}`, padding: "8px 14px", verticalAlign: "middle", textTransform: "uppercase", letterSpacing: ".05em" }}>Support<br/><span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, fontSize: 10, color: T.muted }}>Systems + processes</span></td>
+              {SB_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 13, background: "#eff6ff", border: `1px solid ${T.border}`, padding: "12px 14px", verticalAlign: "top" }}>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                    {s.support.map((sp, i) => <li key={i} style={{ marginBottom: 5, paddingLeft: 12, position: "relative", color: T.text, lineHeight: 1.45 }}><span style={{ position: "absolute", left: 0, top: 7, width: 5, height: 5, borderRadius: "50%", background: "#1e40af" }} />{sp}</li>)}
+                  </ul>
+                </td>
+              ))}
+            </tr>
+            {/* Line of internal interaction */}
+            <tr>
+              <td colSpan={6} style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, background: "#374151", border: "none", padding: "6px 14px", textAlign: "center", letterSpacing: ".1em", textTransform: "uppercase", color: "#d1d5db" }}>— — — LINE OF INTERNAL INTERACTION — — —</td>
+            </tr>
+            {/* Pain points */}
+            <tr>
+              <td style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: "#991b1b", background: "#fff5f5", border: `1px solid ${T.border}`, padding: "8px 14px", verticalAlign: "middle", textTransform: "uppercase", letterSpacing: ".05em" }}>Backstage<br/>pain points</td>
+              {SB_STAGES.map(s => (
+                <td key={s.id} style={{ fontFamily: ff, fontSize: 13, background: s.pain.level === "red" ? "#fff5f5" : "#fef9ec", border: `1px solid ${s.pain.level === "red" ? "#fca5a5" : "#e8c547"}`, padding: "12px 14px", verticalAlign: "top" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
+                    <span style={{ fontSize: 14, flexShrink: 0, marginTop: 1 }}>{s.pain.level === "red" ? "🔴" : "🟠"}</span>
+                    <span style={{ color: s.pain.level === "red" ? "#7f1d1d" : "#92400e", lineHeight: 1.55 }}>{s.pain.text}</span>
+                  </div>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Summary cards */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginTop: 28 }}>
+        {[
+          { label: "Key finding", text: "The biggest service failure is at stage 3: member data exists in the policy system but the web platform never calls the pre-fill API. A single backend integration would eliminate 34% drop-off.", color: "#ef4444", bg: "#fff5f5" },
+          { label: "Relationship to journey map", text: "The journey map shows what. This blueprint shows why: which systems, processes, and missing integrations cause those experiences.", color: "#1e40af", bg: "#eff6ff" },
+          { label: "Action", text: "Pre-fill API integration is now a delivery item in the Motor squad backlog. Stepper review variant is a design system update.", color: T.teal, bg: T.infoBg },
+        ].map((c, i) => (
+          <div key={i} style={{ background: c.bg, border: `1px solid ${c.color}33`, borderLeft: `3px solid ${c.color}`, borderRadius: "0 10px 10px 0", padding: "16px 18px" }}>
+            <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", color: c.color, marginBottom: 8 }}>{c.label}</div>
+            <p style={{ fontFamily: ff, fontSize: 14, color: T.text, lineHeight: 1.6, margin: 0 }}>{c.text}</p>
           </div>
         ))}
       </div>

@@ -4,13 +4,20 @@ body { background: #f8f7f4; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.18); border-radius: 3px; }
 .sidebar-nav-item:hover { background: rgba(255,255,255,.08) !important; }
-.stage-box:hover { border-color: #0a6b54 !important; background: #eef7f4 !important; cursor: pointer; }
+.sidebar-nav::-webkit-scrollbar { width: 0; }
+.sidebar-nav:hover::-webkit-scrollbar { width: 4px; }
+.stage-box:hover { border-color: #0a6b54 !important; background: #eef7f4 !important; cursor: pointer; box-shadow: 0 2px 10px rgba(10,107,84,.14) !important; }
 .stage-box.active { border-color: #0a6b54 !important; background: #eef7f4 !important; }
 .step-item:hover { background: #f0faf7 !important; cursor: pointer; }
 .tab-btn:hover { background: rgba(10,107,84,.07) !important; }
 .tab-btn.active { background: #eef7f4 !important; border-bottom-color: #0a6b54 !important; color: #0a6b54 !important; }
 .phase-card:hover { border-color: #0a6b54 !important; box-shadow: 0 2px 8px rgba(10,107,84,.12) !important; cursor: pointer; }
+.activity-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,.12) !important; cursor: pointer; transform: translateY(-1px); }
 .nav-arrow-btn:hover { background: rgba(10,107,84,.06) !important; }
 .landing-card:hover { border-color: #0a6b54 !important; box-shadow: 0 4px 20px rgba(10,107,84,.12) !important; }
 .close-btn:hover { background: rgba(255,255,255,.12) !important; }
 .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 200; }
+.example-btn-green { background: #0a6b54; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background .15s; }
+.example-btn-green:hover { background: #085940 !important; }
+.example-btn-blue { background: #1e40af; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background .15s; }
+.example-btn-blue:hover { background: #1e3a8a !important; }
