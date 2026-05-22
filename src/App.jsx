@@ -1027,14 +1027,17 @@ export default function App() {
     <div style={{ display: "flex", height: "100vh", fontFamily: ff, background: T.bg, overflow: "hidden" }}>
       {/* Mobile backdrop */}
       {isMobile && mobileMenuOpen && (
-        <div onClick={() => setMobileMenuOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.5)", zIndex: 299 }} />
+        <div onClick={() => setMobileMenuOpen(false)} style={{ position: "fixed", top: 48, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,.5)", zIndex: 299 }} />
       )}
-      {/* Hamburger button (mobile only) */}
+      {/* Mobile top bar */}
       {isMobile && (
-        <button onClick={() => setMobileMenuOpen(true)} style={{ position: "fixed", top: 14, left: 14, zIndex: 301, background: T.navy, border: "none", borderRadius: "50%", width: 44, height: 44, color: "#fff", fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 10px rgba(0,0,0,.25)", fontFamily: ff }}>☰</button>
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: 48, background: T.navy, zIndex: 302, display: "flex", alignItems: "center", padding: "0 16px", gap: 12 }}>
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} style={{ background: "none", border: "none", color: "#fff", fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", padding: 0, lineHeight: 1 }}>☰</button>
+          <span style={{ fontFamily: ff, fontSize: 15, fontWeight: 700, color: "#fff" }}>EXD Studio · Ways of Working</span>
+        </div>
       )}
       {/* Sidebar */}
-      <div style={{ width: isMobile ? 280 : 252, background: T.navy, display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden", ...(isMobile ? { position: "fixed", top: 0, left: 0, height: "100vh", zIndex: 300, transform: `translateX(${mobileMenuOpen ? 0 : -280}px)`, transition: "transform .25s ease" } : {}) }}>
+      <div style={{ width: isMobile ? 280 : 252, background: T.navy, display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden", ...(isMobile ? { position: "fixed", top: 48, left: 0, height: "calc(100vh - 48px)", zIndex: 300, transform: `translateX(${mobileMenuOpen ? 0 : -280}px)`, transition: "transform .25s ease" } : {}) }}>
         {isMobile && (
           <button onClick={() => setMobileMenuOpen(false)} style={{ position: "absolute", top: 14, right: 14, background: "rgba(255,255,255,.08)", border: "none", color: "#fff", width: 32, height: 32, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: ff, zIndex: 1 }}>×</button>
         )}
@@ -1372,7 +1375,7 @@ function WorkflowView({ activeActivity, setActiveActivity, setView, setOpsTab })
           {ALL_PATHWAYS.map(pw => (
             <Fragment key={pw.id}>
               {/* Label cell */}
-              <div style={{ background: T.navy, borderTop: "1px solid rgba(255,255,255,.06)", padding: "12px 14px", display: "flex", alignItems: "center", background: `${pw.bg}22` }}>
+              <div style={{ background: T.navy, borderTop: "1px solid rgba(255,255,255,.06)", padding: "12px 14px", display: "flex", alignItems: "center" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                   <div style={{ width: 8, height: 8, borderRadius: 2, background: pw.badge, flexShrink: 0 }} />
                   <span style={{ fontFamily: ff, fontSize: 11, fontWeight: 600, color: "#fff", lineHeight: 1.3, opacity: 0.85 }}>{pw.label}</span>
