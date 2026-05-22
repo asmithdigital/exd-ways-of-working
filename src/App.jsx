@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import './App.css';
 
 const T = { navy: "#0c1c38", teal: "#0a6b54", bg: "#f8f7f4", white: "#fff", border: "#e2dfd8", text: "#1a1a1a", muted: "#4a4a4a", light: "#6b7280", amber: "#92400e", amberBg: "#fef9ec", infoBg: "#eef7f4", navyBg: "#eef0f4", futureBg: "#f5f3ff", futureBc: "#8b5cf6", yellow: "#FFE600" };
@@ -938,7 +938,7 @@ const PHASES = [
 const PATHWAYS = [
   { id: "discovery", label: "Squad Work — Discovery", color: "#92400e", bg: "#fffbf0", badge: "#d97706", badgeText: "#fff" },
   { id: "delivery", label: "Squad Work — Delivery", color: T.teal, bg: "#f0faf7", badge: T.teal, badgeText: "#fff" },
-  { id: "designsystem", label: "Design System / Components", color: "#1e40af", bg: "#eff6ff", badge: "#1e40af", badgeText: "#fff" },
+  { id: "designsystem", label: "Self-serve / Existing Components", color: "#1e40af", bg: "#eff6ff", badge: "#1e40af", badgeText: "#fff" },
 ];
 
 const WORKFLOW_ACTIVITIES = [
@@ -970,12 +970,12 @@ const WORKFLOW_ACTIVITIES = [
 ];
 
 const STUDIO_CADENCE = [
-  { phase: "p1", label: "Squad ceremonies" },
-  { phase: "p2", label: "Design crits" },
-  { phase: "p3", label: "Filter gate reviews" },
-  { phase: "p4", label: "Studio show & tell" },
-  { phase: "p5", label: "Research readouts" },
-  { phase: "p6", label: "Monthly governance" },
+  { phase: "p1", label: "Squad ceremonies", desc: "standups, planning, retros — where work surfaces" },
+  { phase: "p2", label: "Design crits", desc: "bring early work for collective feedback" },
+  { phase: "p3", label: "Filter gate reviews", desc: "weekly triage of incoming requests" },
+  { phase: "p4", label: "Studio show & tell", desc: "share in-progress work across squads" },
+  { phase: "p5", label: "Research readouts", desc: "share findings before they go stale" },
+  { phase: "p6", label: "Monthly governance", desc: "resolve capacity conflicts and priorities" },
 ];
 
 // ── Main App ──────────────────────────────────────────────────────────────────
@@ -987,7 +987,15 @@ export default function App() {
   const [openDrawer, setOpenDrawer] = useState(null);
   const [activeActivity, setActiveActivity] = useState(null);
   const [exampleView, setExampleView] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const contentRef = useRef(null);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1007,29 +1015,42 @@ export default function App() {
     setExampleView(null);
   }, [view, opsTab]);
 
+  const isMobile = windowWidth < 900;
+
   const sidebarItems = view === "ops"
-    ? OPS_TABS.map(t => ({ id: t.id, l: t.l, active: opsTab === t.id, onClick: () => setOpsTab(t.id) }))
+    ? OPS_TABS.map(t => ({ id: t.id, l: t.l, active: opsTab === t.id, onClick: () => { setOpsTab(t.id); setMobileMenuOpen(false); } }))
     : view === "workflow"
-    ? PHASES.map(p => ({ id: p.id, l: `Phase ${p.n}: ${p.label}`, active: false, onClick: () => { const el = document.getElementById(p.id); if (el) el.scrollIntoView({ behavior: "smooth" }); } }))
+    ? PHASES.map(p => ({ id: p.id, l: `Phase ${p.n}: ${p.label}`, active: false, onClick: () => { const el = document.getElementById(p.id); if (el) el.scrollIntoView({ behavior: "smooth" }); setMobileMenuOpen(false); } }))
     : [];
 
   return (
     <div style={{ display: "flex", height: "100vh", fontFamily: ff, background: T.bg, overflow: "hidden" }}>
+      {/* Mobile backdrop */}
+      {isMobile && mobileMenuOpen && (
+        <div onClick={() => setMobileMenuOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.5)", zIndex: 299 }} />
+      )}
+      {/* Hamburger button (mobile only) */}
+      {isMobile && (
+        <button onClick={() => setMobileMenuOpen(true)} style={{ position: "fixed", top: 14, left: 14, zIndex: 301, background: T.navy, border: "none", borderRadius: "50%", width: 44, height: 44, color: "#fff", fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 10px rgba(0,0,0,.25)", fontFamily: ff }}>☰</button>
+      )}
       {/* Sidebar */}
-      <div style={{ width: 252, background: T.navy, display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden" }}>
+      <div style={{ width: isMobile ? 280 : 252, background: T.navy, display: "flex", flexDirection: "column", flexShrink: 0, overflow: "hidden", ...(isMobile ? { position: "fixed", top: 0, left: 0, height: "100vh", zIndex: 300, transform: `translateX(${mobileMenuOpen ? 0 : -280}px)`, transition: "transform .25s ease" } : {}) }}>
+        {isMobile && (
+          <button onClick={() => setMobileMenuOpen(false)} style={{ position: "absolute", top: 14, right: 14, background: "rgba(255,255,255,.08)", border: "none", color: "#fff", width: 32, height: 32, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: ff, zIndex: 1 }}>×</button>
+        )}
         <div style={{ padding: "26px 22px 18px", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
           <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#5ce0b8", marginBottom: 4 }}>EXD Studio</div>
           <div style={{ fontFamily: ff, fontSize: 17, fontWeight: 700, color: "#fff", lineHeight: 1.25 }}>Ways of Working</div>
           <div style={{ fontFamily: ff, fontSize: 12, color: "rgba(255,255,255,.4)", marginTop: 3 }}>RAA · May 2026</div>
         </div>
         <nav className="sidebar-nav" style={{ padding: "10px 10px", flex: 1, overflowY: "auto" }}>
-          <button className="sidebar-nav-item" onClick={() => setView("home")} style={{ width: "100%", textAlign: "left", background: view === "home" ? "rgba(255,255,255,.1)" : "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: view === "home" ? 600 : 400, color: view === "home" ? "#fff" : "rgba(255,255,255,.65)", cursor: "pointer", marginBottom: 2, transition: "background .15s" }}>
+          <button className="sidebar-nav-item" onClick={() => { setView("home"); setMobileMenuOpen(false); }} style={{ width: "100%", textAlign: "left", background: view === "home" ? "rgba(255,255,255,.1)" : "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: view === "home" ? 600 : 400, color: view === "home" ? "#fff" : "rgba(255,255,255,.65)", cursor: "pointer", marginBottom: 2, transition: "background .15s" }}>
             Home
           </button>
-          <button className="sidebar-nav-item" onClick={() => setView("ops")} style={{ width: "100%", textAlign: "left", background: view === "ops" && !sidebarItems.length ? "rgba(255,255,255,.1)" : "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: 400, color: view === "ops" ? "#fff" : "rgba(255,255,255,.55)", cursor: "pointer", marginBottom: 2, transition: "background .15s" }}>
+          <button className="sidebar-nav-item" onClick={() => { setView("ops"); setMobileMenuOpen(false); }} style={{ width: "100%", textAlign: "left", background: view === "ops" && !sidebarItems.length ? "rgba(255,255,255,.1)" : "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: 400, color: view === "ops" ? "#fff" : "rgba(255,255,255,.55)", cursor: "pointer", marginBottom: 2, transition: "background .15s" }}>
             Operations Manual
           </button>
-          <button className="sidebar-nav-item" onClick={() => setView("workflow")} style={{ width: "100%", textAlign: "left", background: "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: 400, color: view === "workflow" ? "#fff" : "rgba(255,255,255,.55)", cursor: "pointer", marginBottom: 8, transition: "background .15s" }}>
+          <button className="sidebar-nav-item" onClick={() => { setView("workflow"); setMobileMenuOpen(false); }} style={{ width: "100%", textAlign: "left", background: "transparent", border: "none", borderRadius: 8, padding: "9px 12px", fontFamily: ff, fontSize: 14, fontWeight: 400, color: view === "workflow" ? "#fff" : "rgba(255,255,255,.55)", cursor: "pointer", marginBottom: 8, transition: "background .15s" }}>
             End-to-End Workflow
           </button>
           {sidebarItems.length > 0 && (
@@ -1053,14 +1074,14 @@ export default function App() {
 
       {/* Content */}
       <div ref={contentRef} style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
-        <div style={{ flex: 1, padding: "48px 56px 48px", width: "100%" }}>
+        <div className="content-area" style={{ flex: 1, width: "100%" }}>
           {exampleView === "journeymap" && <JourneyMapExampleView onBack={() => setExampleView(null)} />}
           {exampleView === "blueprint" && <ServiceBlueprintExampleView onBack={() => setExampleView(null)} />}
           {!exampleView && view === "home" && <HomeView setView={setView} />}
           {!exampleView && view === "ops" && <OpsView tab={opsTab} setTab={setOpsTab} activeStage={activeStage} setActiveStage={setActiveStage} setOpenDrawer={setOpenDrawer} setExampleView={setExampleView} />}
           {!exampleView && view === "workflow" && <WorkflowView activeActivity={activeActivity} setActiveActivity={setActiveActivity} setView={setView} setOpsTab={setOpsTab} />}
         </div>
-        <div style={{ borderTop: `1px solid ${T.border}`, padding: "12px 52px", display: "flex", justifyContent: "space-between", alignItems: "center", background: T.white, flexShrink: 0 }}>
+        <div className="footer-bar" style={{ borderTop: `1px solid ${T.border}`, padding: "12px 52px", display: "flex", justifyContent: "space-between", alignItems: "center", background: T.white, flexShrink: 0 }}>
           <div style={{ fontFamily: ff, fontSize: 13, color: T.light }}>EXD Studio · Andrew Smith and Luke Watson · RAA · May 2026</div>
           <div style={{ display: "flex", gap: 8 }}>
             <span style={{ fontFamily: ff, fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 100, background: "#dcfce7", color: "#166534" }}>Manual process ready</span>
@@ -1082,7 +1103,7 @@ function HomeView({ setView }) {
       <div style={{ marginBottom: 6 }}><span style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: T.teal }}>EXD Studio</span></div>
       <h1 style={{ fontFamily: ff, fontSize: 36, fontWeight: 700, color: T.navy, lineHeight: 1.15, marginBottom: 16, maxWidth: 680 }}>Ways of Working</h1>
       <P s={{ fontSize: 18, color: T.muted, maxWidth: 620, marginBottom: 32 }}>How the EXD team takes work from intake to delivery — collaboratively, with clear decision points and shared accountability across UX Design, Content, and Service Design.</P>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22, marginBottom: 44 }}>
+      <div className="landing-cards-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22, marginBottom: 44 }}>
         <LandingCard label="Section 1" title="EXD Operations Manual" desc="Seven interactive workflow guides covering how work flows from intake through discovery, delivery, QA, and decision logging — including the dual-track service design process." icon="📋" onClick={() => setView("ops")} tags={["Intake", "Self-serve", "Discovery", "Delivery", "QA", "Decision Log", "Dual-track"]} />
         <LandingCard label="Section 2" title="UX Team End-to-End Workflow" desc="A visual overview of the six-phase design process — three work pathways, all activities, and how they connect to the detailed operational guides." icon="🗺️" onClick={() => setView("workflow")} tags={["6 Phases", "3 Pathways", "All Activities", "Studio Cadence"]} />
       </div>
@@ -1140,7 +1161,7 @@ function FlowTabView({ stages, activeStage, setActiveStage, setOpenDrawer, setEx
       <div style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: 26, flexWrap: "wrap", rowGap: 8 }}>
         {stages.map((s, i) => (
           <div key={s.id} style={{ display: "flex", alignItems: "center" }}>
-            <div className={`stage-box${activeStage === s.id ? " active" : ""}`} onClick={() => setActiveStage(activeStage === s.id ? null : s.id)}
+            <div className={`stage-box ops-stage-box${activeStage === s.id ? " active" : ""}`} onClick={() => setActiveStage(activeStage === s.id ? null : s.id)}
               style={{ background: activeStage === s.id ? "#eef7f4" : T.white, border: `1px solid ${activeStage === s.id ? T.teal : T.border}`, borderRadius: 12, padding: "12px 16px", minWidth: 140, textAlign: "center", transition: "all .15s" }}>
               <div style={{ fontFamily: ff, fontSize: 11, fontWeight: 700, color: activeStage === s.id ? T.teal : T.light, letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 3 }}>{i + 1}</div>
               <div style={{ fontFamily: ff, fontSize: 13, fontWeight: 600, color: activeStage === s.id ? T.navy : T.text, lineHeight: 1.3 }}>{s.short}</div>
@@ -1159,8 +1180,8 @@ function FlowTabView({ stages, activeStage, setActiveStage, setOpenDrawer, setEx
             <button onClick={() => setActiveStage(null)} style={{ background: "none", border: `1px solid ${T.border}`, borderRadius: 8, padding: "6px 14px", fontFamily: ff, fontSize: 13, color: T.muted, cursor: "pointer" }}>Close ×</button>
           </div>
           {active.roles && <Tags rs={active.roles} />}
-          <div style={{ display: "flex", gap: 36, alignItems: "flex-start" }}>
-            <div style={{ flex: hasRightCol ? "0 0 55%" : "1 1 100%", minWidth: 0 }}>
+          <div className="stage-detail-cols" style={{ display: "flex", gap: 36, alignItems: "flex-start" }}>
+            <div className="stage-detail-left" style={{ flex: hasRightCol ? "0 0 55%" : "1 1 100%", minWidth: 0 }}>
               <P>{active.desc}</P>
               {active.boxes && active.boxes.map((b, i) => <Box key={i} type={b.type} label={b.label}><P s={{ marginBottom: 0, fontSize: 15 }}>{b.text}</P></Box>)}
               {active.whoWhat && <><H3 mt={18}>Who does what</H3><WhoWhat rows={active.whoWhat} /></>}
@@ -1186,7 +1207,7 @@ function FlowTabView({ stages, activeStage, setActiveStage, setOpenDrawer, setEx
               )}
             </div>
             {hasRightCol && (
-              <div style={{ flex: "0 0 calc(45% - 36px)", minWidth: 0 }}>
+              <div className="stage-detail-right" style={{ flex: "0 0 calc(45% - 36px)", minWidth: 0 }}>
                 {active.prompt && <><Label>Claude prompt</Label><Prompt text={active.prompt} /></>}
                 {active.template && <><Label>Template</Label><pre style={{ fontFamily: "monospace", fontSize: 13, background: "#f5f5f0", padding: "14px 18px", borderRadius: 8, overflowX: "auto", lineHeight: 1.6, color: T.text, whiteSpace: "pre-wrap" }}>{active.template}</pre></>}
               </div>
@@ -1203,7 +1224,7 @@ function DecisionLogView({ setTab, setActiveStage }) {
     <div>
       <H3 mt={0}>Three decision points. Every engagement.</H3>
       <P s={{ color: T.muted, marginBottom: 26 }}>Decision logs exist at three moments in every EXD engagement. They are not bureaucracy — they are the shared record that means no one has to rely on memory, and no one gets blamed for decisions they did not make alone.</P>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 18, marginBottom: 28 }}>
+      <div className="decision-log-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 18, marginBottom: 28 }}>
         {DECISION_LOGS.map(dl => (
           <div key={dl.id} style={{ background: T.white, border: `1px solid ${T.border}`, borderRadius: 14, padding: "20px 22px" }}>
             <div style={{ fontFamily: ff, fontSize: 24, fontWeight: 700, color: T.teal, marginBottom: 3 }}>{dl.n}</div>
@@ -1263,7 +1284,7 @@ const ALL_PATHWAYS = [
   { id: "dualtrack", label: "Dual-track Discovery", color: "#6d28d9", bg: "#f5f3ff", badge: "#7c3aed", badgeText: "#fff" },
   { id: "discovery", label: "Squad Work — Discovery", color: "#92400e", bg: "#fffbf0", badge: "#d97706", badgeText: "#fff" },
   { id: "delivery", label: "Squad Work — Delivery", color: T.teal, bg: "#f0faf7", badge: T.teal, badgeText: "#fff" },
-  { id: "designsystem", label: "Design System / Components", color: "#1e40af", bg: "#eff6ff", badge: "#1e40af", badgeText: "#fff" },
+  { id: "designsystem", label: "Self-serve / Existing Components", color: "#1e40af", bg: "#eff6ff", badge: "#1e40af", badgeText: "#fff" },
 ];
 
 const DUALTRACK_WORKFLOW = [
@@ -1333,78 +1354,74 @@ function WorkflowView({ activeActivity, setActiveActivity, setView, setOpsTab })
       </div>
 
       {/* Scrollable diagram */}
-      <div style={{ overflowX: "auto", marginBottom: 28, border: `1px solid ${T.border}`, borderRadius: 14 }}>
-        <div style={{ minWidth: totalW + 160, display: "flex" }}>
-          {/* Swim lane labels column */}
-          <div style={{ width: 160, flexShrink: 0, background: T.navy }}>
-            <div style={{ height: 52, borderBottom: "1px solid rgba(255,255,255,.08)", display: "flex", alignItems: "center", padding: "0 14px" }}>
-              <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "rgba(255,255,255,.35)" }}>Pathway</span>
+      <div style={{ overflowX: "auto", marginBottom: 28, border: `1px solid ${T.border}`, borderRadius: 14, overflow: "auto" }}>
+        <div style={{ minWidth: 160 + totalW, display: "grid", gridTemplateColumns: `160px repeat(${PHASES.length}, 1fr)` }}>
+          {/* Phase header row — label cell */}
+          <div style={{ background: T.navy, padding: "0 14px", display: "flex", alignItems: "center" }}>
+            <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "rgba(255,255,255,.35)" }}>Pathway</span>
+          </div>
+          {/* Phase header row — phase cells */}
+          {PHASES.map(ph => (
+            <div key={ph.id} id={ph.id} style={{ padding: "14px 12px", borderLeft: "1px solid rgba(255,255,255,.08)", background: T.navy, minWidth: COL_W }}>
+              <div style={{ fontFamily: ff, fontSize: 9, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#5ce0b8", marginBottom: 3 }}>Phase {ph.n}</div>
+              <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: "#fff", lineHeight: 1.3 }}>{ph.label}</div>
             </div>
-            {ALL_PATHWAYS.map(pw => (
-              <div key={pw.id} style={{ borderTop: `1px solid rgba(255,255,255,.06)`, minHeight: 120, display: "flex", alignItems: "center", padding: "12px 14px", background: pw.bg + "22" }}>
+          ))}
+
+          {/* Pathway rows */}
+          {ALL_PATHWAYS.map(pw => (
+            <Fragment key={pw.id}>
+              {/* Label cell */}
+              <div style={{ background: T.navy, borderTop: "1px solid rgba(255,255,255,.06)", padding: "12px 14px", display: "flex", alignItems: "center", background: `${pw.bg}22` }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                   <div style={{ width: 8, height: 8, borderRadius: 2, background: pw.badge, flexShrink: 0 }} />
                   <span style={{ fontFamily: ff, fontSize: 11, fontWeight: 600, color: "#fff", lineHeight: 1.3, opacity: 0.85 }}>{pw.label}</span>
                 </div>
               </div>
-            ))}
-            <div style={{ borderTop: "2px solid rgba(255,255,255,.12)", minHeight: 44, display: "flex", alignItems: "center", padding: "0 14px" }}>
-              <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,.4)", textTransform: "uppercase", letterSpacing: ".06em" }}>Studio Cadence</span>
-            </div>
-          </div>
-
-          {/* Grid columns */}
-          <div style={{ flex: 1 }}>
-            {/* Phase headers */}
-            <div style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, background: T.navy }}>
-              {PHASES.map(ph => (
-                <div key={ph.id} id={ph.id} style={{ padding: "14px 12px", borderLeft: "1px solid rgba(255,255,255,.08)", minWidth: COL_W }}>
-                  <div style={{ fontFamily: ff, fontSize: 9, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#5ce0b8", marginBottom: 3 }}>Phase {ph.n}</div>
-                  <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 600, color: "#fff", lineHeight: 1.3 }}>{ph.label}</div>
-                </div>
-              ))}
-            </div>
-
-            {/* Pathway rows */}
-            {ALL_PATHWAYS.map(pw => (
-              <div key={pw.id} style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, borderTop: `1px solid ${T.border}`, background: pw.bg }}>
-                {PHASES.map(ph => {
-                  const acts = ALL_ACTIVITIES.filter(a => a.phase === ph.id && a.pathway === pw.id);
-                  return (
-                    <div key={ph.id} style={{ padding: "8px", borderLeft: `1px solid ${T.border}`, minHeight: 120, minWidth: COL_W }}>
-                      {acts.map(act => (
-                        <div key={act.id} className="activity-card" onClick={() => setActiveActivity(activeActivity === act.id ? null : act.id)}
-                          style={{ background: activeActivity === act.id ? T.white : "rgba(255,255,255,.85)", border: `1px solid ${activeActivity === act.id ? pw.color : T.border}`, borderLeft: `3px solid ${pw.badge}`, borderRadius: 8, padding: "10px 11px", marginBottom: 6, cursor: "pointer", transition: "all .15s", minHeight: 80 }}>
-                          <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, color: T.navy, lineHeight: 1.3, marginBottom: 5 }}>{act.label}</div>
-                          <div style={{ fontFamily: ff, fontSize: 11, color: T.muted, lineHeight: 1.45, marginBottom: 6 }}>{act.desc.length > 80 ? act.desc.slice(0, 80) + "…" : act.desc}</div>
-                          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                            {act.roles.slice(0, 3).map(r => <span key={r} style={{ fontFamily: ff, fontSize: 10, fontWeight: 600, padding: "2px 6px", borderRadius: 100, background: ROLES[r]?.bg, color: ROLES[r]?.c }}>{ROLES[r]?.l}</span>)}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-
-            {/* Studio cadence row */}
-            <div style={{ display: "grid", gridTemplateColumns: `repeat(${PHASES.length}, 1fr)`, borderTop: `2px solid ${T.border}`, background: T.navyBg }}>
+              {/* Phase cells */}
               {PHASES.map(ph => {
-                const cadence = STUDIO_CADENCE.filter(c => c.phase === ph.id);
+                const acts = ALL_ACTIVITIES.filter(a => a.phase === ph.id && a.pathway === pw.id);
                 return (
-                  <div key={ph.id} style={{ padding: "8px", borderLeft: `1px solid ${T.border}`, minWidth: COL_W }}>
-                    {cadence.map((c, i) => <div key={i} style={{ fontFamily: ff, fontSize: 11, color: T.navy, padding: "3px 7px", background: "rgba(12,28,56,.07)", borderRadius: 5, marginBottom: 3 }}>{c.label}</div>)}
+                  <div key={ph.id} style={{ padding: "8px", borderLeft: `1px solid ${T.border}`, borderTop: `1px solid ${T.border}`, minHeight: 120, minWidth: COL_W, background: pw.bg }}>
+                    {acts.map(act => (
+                      <div key={act.id} className="activity-card" onClick={() => setActiveActivity(activeActivity === act.id ? null : act.id)}
+                        style={{ background: activeActivity === act.id ? T.white : "rgba(255,255,255,.85)", border: `1px solid ${activeActivity === act.id ? pw.color : T.border}`, borderLeft: `3px solid ${pw.badge}`, borderRadius: 8, padding: "10px 11px", marginBottom: 6, cursor: "pointer", transition: "all .15s", minHeight: 80 }}>
+                        <div style={{ fontFamily: ff, fontSize: 12, fontWeight: 700, color: T.navy, lineHeight: 1.3, marginBottom: 5 }}>{act.label}</div>
+                        <div style={{ fontFamily: ff, fontSize: 11, color: T.muted, lineHeight: 1.45, marginBottom: 6 }}>{act.desc.length > 80 ? act.desc.slice(0, 80) + "…" : act.desc}</div>
+                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                          {act.roles.slice(0, 3).map(r => <span key={r} style={{ fontFamily: ff, fontSize: 10, fontWeight: 600, padding: "2px 6px", borderRadius: 100, background: ROLES[r]?.bg, color: ROLES[r]?.c }}>{ROLES[r]?.l}</span>)}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 );
               })}
-            </div>
+            </Fragment>
+          ))}
+
+          {/* Studio cadence row — label cell */}
+          <div style={{ background: T.navy, borderTop: "2px solid rgba(255,255,255,.12)", padding: "8px 14px", display: "flex", alignItems: "center", minHeight: 44 }}>
+            <span style={{ fontFamily: ff, fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,.4)", textTransform: "uppercase", letterSpacing: ".06em" }}>Studio Cadence</span>
           </div>
+          {/* Studio cadence row — phase cells */}
+          {PHASES.map(ph => {
+            const cadence = STUDIO_CADENCE.filter(c => c.phase === ph.id);
+            return (
+              <div key={ph.id} style={{ padding: "8px", borderLeft: `1px solid ${T.border}`, borderTop: `2px solid ${T.border}`, minWidth: COL_W, background: T.navyBg }}>
+                {cadence.map((c, i) => (
+                  <div key={i} style={{ fontFamily: ff, padding: "6px 8px", background: "rgba(12,28,56,.07)", borderRadius: 6, marginBottom: 4 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: T.navy }}>{c.label}</div>
+                    <div style={{ fontSize: 11, color: T.muted, marginTop: 2, lineHeight: 1.4 }}>{c.desc}</div>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </div>
 
       <H3 mt={12}>Phase overview</H3>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginTop: 14 }}>
+      <div className="phase-overview-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginTop: 14 }}>
         {[
           { phase: "Phase 1", title: "Input & Planning", desc: "Work enters the studio. Continuous discovery keeps the team informed. Resources are allocated to squads. The team aligns on what is coming." },
           { phase: "Phase 2", title: "Designer Decision", desc: "The designer reviews what is known and decides the right approach. Discovery? Delivery? Self-serve? This decision is documented." },
