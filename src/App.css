@@ -1,0 +1,16 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f8f7f4; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,.18); border-radius: 3px; }
+.sidebar-nav-item:hover { background: rgba(255,255,255,.08) !important; }
+.stage-box:hover { border-color: #0a6b54 !important; background: #eef7f4 !important; cursor: pointer; }
+.stage-box.active { border-color: #0a6b54 !important; background: #eef7f4 !important; }
+.step-item:hover { background: #f0faf7 !important; cursor: pointer; }
+.tab-btn:hover { background: rgba(10,107,84,.07) !important; }
+.tab-btn.active { background: #eef7f4 !important; border-bottom-color: #0a6b54 !important; color: #0a6b54 !important; }
+.phase-card:hover { border-color: #0a6b54 !important; box-shadow: 0 2px 8px rgba(10,107,84,.12) !important; cursor: pointer; }
+.nav-arrow-btn:hover { background: rgba(10,107,84,.06) !important; }
+.landing-card:hover { border-color: #0a6b54 !important; box-shadow: 0 4px 20px rgba(10,107,84,.12) !important; }
+.close-btn:hover { background: rgba(255,255,255,.12) !important; }
+.drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 200; }
